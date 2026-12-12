@@ -26,6 +26,9 @@ app:
     similarity-threshold: ${AI_SIMILARITY_THRESHOLD:${RAG_DEFAULT_MIN_SCORE:0.1}}
     top-k: ${AI_TOP_K:${RAG_DEFAULT_TOP_K:5}}
     api-key: ${AI_API_KEY:}
+    gemini:
+      api-key: ${GEMINI_API_KEY:}
+      model: ${GEMINI_MODEL:gemini-3.5-flash-lite}
 
 eureka:
   instance:
