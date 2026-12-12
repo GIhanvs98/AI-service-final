@@ -66,23 +66,44 @@ public class VectorStoreServiceImpl implements VectorStoreService {
         float[] queryVector = embeddingService.generateEmbedding(queryText);
         List<VectorEmbedding> allEmbeddings = repository.findAll();
 
+        String[] queryTokens = queryText.toLowerCase(java.util.Locale.ROOT).split("\\W+");
+
         return allEmbeddings.stream()
                 .map(embedding -> {
                     float[] chunkVector = embeddingService.deserializeVector(embedding.getVectorData());
-                    double score = embeddingService.calculateCosineSimilarity(queryVector, chunkVector);
+                    double semanticScore = embeddingService.calculateCosineSimilarity(queryVector, chunkVector);
+                    double keywordScore = calculateKeywordOverlap(queryTokens, embedding.getContent());
+                    double hybridScore = (semanticScore * 0.55) + (keywordScore * 0.45);
                     return new SimilarChunkResponse(
                             embedding.getDocumentId(),
                             embedding.getChunkId(),
                             embedding.getChunkIndex(),
                             embedding.getDocumentTitle(),
                             embedding.getContent(),
-                            Math.round(score * 1000.0) / 1000.0
+                            Math.round(hybridScore * 1000.0) / 1000.0
                     );
                 })
                 .filter(res -> res.similarityScore() >= minScore)
                 .sorted(Comparator.comparingDouble(SimilarChunkResponse::similarityScore).reversed())
                 .limit(topK)
                 .toList();
+    }
+
+    private double calculateKeywordOverlap(String[] queryTokens, String content) {
+        if (queryTokens == null || queryTokens.length == 0 || content == null || content.isBlank()) {
+            return 0.0;
+        }
+        String lowerContent = content.toLowerCase(java.util.Locale.ROOT);
+        int validTokens = 0;
+        int matchedTokens = 0;
+        for (String token : queryTokens) {
+            if (token.length() < 3) continue;
+            validTokens++;
+            if (lowerContent.contains(token)) {
+                matchedTokens++;
+            }
+        }
+        return validTokens == 0 ? 0.0 : (double) matchedTokens / validTokens;
     }
 
     @Override
