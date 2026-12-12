@@ -73,7 +73,7 @@ public class VectorStoreServiceImpl implements VectorStoreService {
                     float[] chunkVector = embeddingService.deserializeVector(embedding.getVectorData());
                     double semanticScore = embeddingService.calculateCosineSimilarity(queryVector, chunkVector);
                     double keywordScore = calculateKeywordOverlap(queryTokens, embedding.getContent());
-                    double hybridScore = (semanticScore * 0.7) + (keywordScore * 0.3);
+                    double hybridScore = (semanticScore * 0.55) + (keywordScore * 0.45);
                     return new SimilarChunkResponse(
                             embedding.getDocumentId(),
                             embedding.getChunkId(),

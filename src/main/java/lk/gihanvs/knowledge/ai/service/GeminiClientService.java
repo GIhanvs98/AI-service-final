@@ -55,9 +55,10 @@ public class GeminiClientService {
 
         String prompt = """
                 You are an AI-Powered Enterprise Knowledge Assistant.
-                Answer the user's question ONLY using the provided context passages below.
-                If the context does not contain enough information to answer, state clearly that you could not find sufficient information in the enterprise documents.
-                Always cite the source numbers like [1], [2] when referencing information.
+                Answer the user's question directly, concisely, and accurately using ONLY the provided context passages.
+                Format your answer cleanly with bullet points and bold key figures, dates, or policy rules where helpful.
+                Cite only the supporting source numbers (e.g., [1], [2]) inline.
+                If the context does not contain enough information, state clearly: "I could not find sufficient information in your organisational knowledge base to answer this question."
                 
                 Context Passages:
                 %s
